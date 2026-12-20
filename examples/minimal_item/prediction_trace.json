@@ -1,0 +1,22 @@
+{
+  "metadata": {
+    "synthetic": true,
+    "public_example": true
+  },
+  "trajectory": [
+    {
+      "type": "tools",
+      "name": "mock_numeric_answer",
+      "args": {"answer_key": "mock_score"}
+    },
+    {
+      "type": "observation",
+      "name": "mock_numeric_answer",
+      "output": [{"type": "text", "text": "{\"value\": 0.98}"}]
+    },
+    {
+      "type": "answer",
+      "content": "The normalized mock score is 0.98."
+    }
+  ]
+}

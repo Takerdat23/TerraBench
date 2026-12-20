@@ -1,11 +1,13 @@
-"""Answer-format metrics."""
+"""Canonical answer-format validation for legacy and native payloads."""
 
 from __future__ import annotations
 
 from typing import Any
 
-from terrabench.evaluation.numeric_metrics import normalize_answer_fields
+from terrabench.evaluation import trace_metrics as canonical
+from terrabench.evaluation.adapters import answer_payload
 
 
 def answer_format_valid(prediction: Any) -> float:
-    return 1.0 if normalize_answer_fields(prediction) else 0.0
+    result = canonical._check_answer_format(answer_payload(prediction), None)
+    return 1.0 if result["followed"] else 0.0

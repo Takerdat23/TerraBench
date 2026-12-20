@@ -107,6 +107,24 @@ from starting the code agent to running a full agent request.
 
 ## Running Evaluation
 
+TerraBench uses the ClimateAgent trace and answer scorer. Evaluate native agent
+traces with their answer sidecars:
+
+```bash
+python -m terrabench.evaluation \
+  --pred-root examples/minimal_item/prediction_trace.json \
+  --gt-root examples/minimal_item/Main_trace.json \
+  --output-json outputs/example_eval/report.json \
+  --strict-gt
+```
+
+Both roots also accept directory trees; rows are paired by relative folder path.
+Each prediction row needs `number_prediction.json`, and each reference row needs
+`number_ground_truth.json`. The scorer reads native `trajectory` records with
+paired `tools` and `observation` entries.
+
+The existing single-item command remains available:
+
 ```bash
 python scripts/run_evaluation.py \
   --pred examples/minimal_item/prediction_example.json \
@@ -114,6 +132,12 @@ python scripts/run_evaluation.py \
   --trace examples/minimal_item/Main_trace.json \
   --out outputs/example_eval
 ```
+
+`NumScore` gives full credit within the ground-truth tolerance and decays beyond
+it. `ToolUseScore` combines tool alignment, argument accuracy, order, and execution
+success. `AnswerFormatValid` checks the required five-field answer records
+separately. See [docs/evaluation_metrics.md](docs/evaluation_metrics.md) for the
+formulas, input schema, migration notes, and scorer provenance.
 
 ## Tool Registry Overview
 

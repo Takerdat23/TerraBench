@@ -1,0 +1,524 @@
+{
+  "schema_version": 2,
+  "source": {
+    "file": "SingleAgent.py",
+    "function": "create_toolkit",
+    "generated_on": "2026-04-22"
+  },
+  "notes": [
+    "Tool names follow the registered callable names that appear in traces, not local import aliases.",
+    "`groups` and `tool_to_group` define the display grouping used by visualization/reporting utilities.",
+    "`metric_groups` and `metric_tool_to_group` define the grouping used for agent-run evaluation metrics.",
+    "`reset_equipped_tools` is included as a meta tool for trace parsing, but it should usually be excluded from tool-use metrics."
+  ],
+  "groups": {
+    "reanalysis": {
+      "kind": "domain",
+      "specialist": true,
+      "description": "Reanalysis, air-quality retrieval, and related observation-side meteorological diagnostics.",
+      "tools": [
+        "fetch_era5",
+        "build_era5_climatology",
+        "count_era5_events",
+        "temporal_aggregate",
+        "winds_basic",
+        "humidity_basic",
+        "moisture_integrals",
+        "kinematics",
+        "vertical_shear",
+        "region_reduce",
+        "MeteoAQ",
+        "MSWEP"
+      ]
+    },
+    "forecast_models": {
+      "kind": "domain",
+      "specialist": true,
+      "description": "Numerical forecast model execution and forecast-grid preparation.",
+      "tools": [
+        "run_aurora_forecast",
+        "run_pangu_forecast",
+        "regrid_to_target_grid",
+        "run_tc_tracks_from_era5"
+      ]
+    },
+    "ensemble_verify": {
+      "kind": "domain",
+      "specialist": true,
+      "description": "Ensemble statistics, calibration, event probability, and verification utilities.",
+      "tools": [
+        "harmonize_grid",
+        "anomaly_and_climo",
+        "smooth_gaussian_field",
+        "aggregate_ensemble",
+        "ensemble_spread",
+        "normalized_spread",
+        "event_probability",
+        "emos_calibration",
+        "confidence_index",
+        "lagged_ic_ensemble",
+        "ehf_heatwave",
+        "verify"
+      ]
+    },
+    "seasonal": {
+      "kind": "domain",
+      "specialist": true,
+      "description": "Seasonal and CMIP6 retrieval, bias correction, anomalies, and ENSO-related utilities.",
+      "tools": [
+        "fetch_c3s_seasonal",
+        "progressive_cds_constraints",
+        "standardize_seasonal_files",
+        "aggregate_to_season",
+        "fit_bias_correction",
+        "apply_bias_correction",
+        "category_probabilities",
+        "blend_multi_model",
+        "forecast_anomaly_from_model_climo",
+        "compute_enso_indices",
+        "region_mask",
+        "seasonal_region_table",
+        "CMIP6"
+      ]
+    },
+    "geo_osm": {
+      "kind": "domain",
+      "specialist": true,
+      "description": "Geospatial feature lookup, overlay, statistics, and OSM-derived context.",
+      "tools": [
+        "gis_resolve_region",
+        "gis_feature_query",
+        "gis_feature_stats",
+        "gis_distance_matrix",
+        "gis_overlay",
+        "gis_source_metadata"
+      ]
+    },
+    "web_research": {
+      "kind": "metric",
+      "specialist": false,
+      "description": "Web search and page summarization tools grouped functionally for metric calculation.",
+      "tools": [
+        "web_search_serper",
+        "summarize_web_page"
+      ]
+    },
+    "math_agent": {
+      "kind": "metric",
+      "specialist": false,
+      "description": "Math-agent staging and execution tools grouped as one functional unit.",
+      "tools": [
+        "stream_data_to_math_agent",
+        "run_math_agent"
+      ]
+    },
+    "data_reading": {
+      "kind": "metric",
+      "specialist": false,
+      "description": "Local NetCDF inspection and data-reading tools grouped as one functional unit.",
+      "tools": [
+        "describe_netcdf_variables",
+        "inspect_netcdf",
+        "read_netcdf_data"
+      ]
+    },
+    "satellite": {
+      "kind": "domain",
+      "specialist": true,
+      "description": "Remote-sensing composites, Earth Engine imagery, open-vocabulary grounding, segmentation, change detection, and image interpretation tools.",
+      "tools": [
+        "composite_satellite_environmental_image",
+        "gee_fetch_sentinel2_indices",
+        "gee_index_area_stats",
+        "gee_fetch_truecolor_thumbnail",
+        "segment_objects",
+        "ground_objects",
+        "detect_change",
+        "describe_image_vlm",
+        "draw_geometries_on_image"
+      ]
+    },
+    "visualization": {
+      "kind": "domain",
+      "specialist": true,
+      "description": "Map rendering and forecast/analysis visualization tools.",
+      "tools": [
+        "plot_region_map",
+        "plot_ensemble_mean_map",
+        "plot_spread_map",
+        "plot_confidence_map",
+        "plot_spaghetti_map",
+        "plot_tercile_map",
+        "plot_anomaly_map",
+        "plot_skill_map"
+      ]
+    },
+    "simulation": {
+      "kind": "domain",
+      "specialist": true,
+      "description": "Deterministic sectoral impact simulators and weather/exposure glue tools.",
+      "tools": [
+        "impact_aquacrop_run",
+        "impact_dssat_run",
+        "impact_climada_run",
+        "impact_health_utci",
+        "impact_health_erf",
+        "impact_energyplus_run",
+        "impact_sumo_run",
+        "weather_monthly_to_daily",
+        "weather_to_epw",
+        "hazard_overlay_osm",
+        "extract_exposure_layers"
+      ]
+    }
+  },
+  "metric_groups": {
+    "reanalysis": {
+      "kind": "domain",
+      "specialist": true,
+      "description": "Reanalysis, air-quality retrieval, and related observation-side meteorological diagnostics.",
+      "tools": [
+        "fetch_era5",
+        "build_era5_climatology",
+        "count_era5_events",
+        "temporal_aggregate",
+        "winds_basic",
+        "humidity_basic",
+        "moisture_integrals",
+        "kinematics",
+        "vertical_shear",
+        "region_reduce",
+        "MeteoAQ",
+        "MSWEP"
+      ]
+    },
+    "forecast_models": {
+      "kind": "domain",
+      "specialist": true,
+      "description": "Numerical forecast model execution and forecast-grid preparation.",
+      "tools": [
+        "run_aurora_forecast",
+        "run_pangu_forecast",
+        "regrid_to_target_grid",
+        "run_tc_tracks_from_era5"
+      ]
+    },
+    "ensemble_verify": {
+      "kind": "domain",
+      "specialist": true,
+      "description": "Ensemble statistics, calibration, event probability, and verification utilities.",
+      "tools": [
+        "harmonize_grid",
+        "anomaly_and_climo",
+        "smooth_gaussian_field",
+        "aggregate_ensemble",
+        "ensemble_spread",
+        "normalized_spread",
+        "event_probability",
+        "emos_calibration",
+        "confidence_index",
+        "lagged_ic_ensemble",
+        "ehf_heatwave",
+        "verify"
+      ]
+    },
+    "seasonal": {
+      "kind": "domain",
+      "specialist": true,
+      "description": "Seasonal and CMIP6 retrieval, bias correction, anomalies, and ENSO-related utilities.",
+      "tools": [
+        "fetch_c3s_seasonal",
+        "progressive_cds_constraints",
+        "standardize_seasonal_files",
+        "aggregate_to_season",
+        "fit_bias_correction",
+        "apply_bias_correction",
+        "category_probabilities",
+        "blend_multi_model",
+        "forecast_anomaly_from_model_climo",
+        "compute_enso_indices",
+        "region_mask",
+        "seasonal_region_table",
+        "CMIP6"
+      ]
+    },
+    "geo_osm": {
+      "kind": "domain",
+      "specialist": true,
+      "description": "Geospatial feature lookup, overlay, statistics, and OSM-derived context.",
+      "tools": [
+        "gis_resolve_region",
+        "gis_feature_query",
+        "gis_feature_stats",
+        "gis_distance_matrix",
+        "gis_overlay",
+        "gis_source_metadata"
+      ]
+    },
+    "web_research": {
+      "kind": "metric",
+      "specialist": false,
+      "description": "Web search and page summarization tools grouped functionally for metric calculation.",
+      "tools": [
+        "web_search_serper",
+        "summarize_web_page"
+      ]
+    },
+    "math_agent": {
+      "kind": "metric",
+      "specialist": false,
+      "description": "Math-agent staging and execution tools grouped as one functional unit.",
+      "tools": [
+        "stream_data_to_math_agent",
+        "run_math_agent"
+      ]
+    },
+    "data_reading": {
+      "kind": "metric",
+      "specialist": false,
+      "description": "Local NetCDF inspection and data-reading tools grouped as one functional unit.",
+      "tools": [
+        "describe_netcdf_variables",
+        "inspect_netcdf",
+        "read_netcdf_data"
+      ]
+    },
+    "satellite": {
+      "kind": "domain",
+      "specialist": true,
+      "description": "Remote-sensing composites, Earth Engine imagery, open-vocabulary grounding, segmentation, change detection, and image interpretation tools.",
+      "tools": [
+        "composite_satellite_environmental_image",
+        "gee_fetch_sentinel2_indices",
+        "gee_index_area_stats",
+        "gee_fetch_truecolor_thumbnail",
+        "segment_objects",
+        "ground_objects",
+        "detect_change",
+        "describe_image_vlm",
+        "draw_geometries_on_image"
+      ]
+    },
+    "visualization": {
+      "kind": "domain",
+      "specialist": true,
+      "description": "Map rendering and forecast/analysis visualization tools.",
+      "tools": [
+        "plot_region_map",
+        "plot_ensemble_mean_map",
+        "plot_spread_map",
+        "plot_confidence_map",
+        "plot_spaghetti_map",
+        "plot_tercile_map",
+        "plot_anomaly_map",
+        "plot_skill_map"
+      ]
+    },
+    "simulation": {
+      "kind": "domain",
+      "specialist": true,
+      "description": "Deterministic sectoral impact simulators and weather/exposure glue tools.",
+      "tools": [
+        "impact_aquacrop_run",
+        "impact_dssat_run",
+        "impact_climada_run",
+        "impact_health_utci",
+        "impact_health_erf",
+        "impact_energyplus_run",
+        "impact_sumo_run",
+        "weather_monthly_to_daily",
+        "weather_to_epw",
+        "hazard_overlay_osm",
+        "extract_exposure_layers"
+      ]
+    }
+  },
+  "tool_to_group": {
+    "gis_resolve_region": "geo_osm",
+    "web_search_serper": "web_research",
+    "summarize_web_page": "web_research",
+    "stream_data_to_math_agent": "math_agent",
+    "run_math_agent": "math_agent",
+    "describe_netcdf_variables": "data_reading",
+    "inspect_netcdf": "data_reading",
+    "read_netcdf_data": "data_reading",
+    "fetch_era5": "reanalysis",
+    "build_era5_climatology": "reanalysis",
+    "count_era5_events": "reanalysis",
+    "temporal_aggregate": "reanalysis",
+    "winds_basic": "reanalysis",
+    "humidity_basic": "reanalysis",
+    "moisture_integrals": "reanalysis",
+    "kinematics": "reanalysis",
+    "vertical_shear": "reanalysis",
+    "region_reduce": "reanalysis",
+    "run_aurora_forecast": "forecast_models",
+    "run_pangu_forecast": "forecast_models",
+    "regrid_to_target_grid": "forecast_models",
+    "run_tc_tracks_from_era5": "forecast_models",
+    "harmonize_grid": "ensemble_verify",
+    "anomaly_and_climo": "ensemble_verify",
+    "smooth_gaussian_field": "ensemble_verify",
+    "aggregate_ensemble": "ensemble_verify",
+    "ensemble_spread": "ensemble_verify",
+    "normalized_spread": "ensemble_verify",
+    "event_probability": "ensemble_verify",
+    "emos_calibration": "ensemble_verify",
+    "confidence_index": "ensemble_verify",
+    "lagged_ic_ensemble": "ensemble_verify",
+    "ehf_heatwave": "ensemble_verify",
+    "verify": "ensemble_verify",
+    "fetch_c3s_seasonal": "seasonal",
+    "progressive_cds_constraints": "seasonal",
+    "standardize_seasonal_files": "seasonal",
+    "aggregate_to_season": "seasonal",
+    "fit_bias_correction": "seasonal",
+    "apply_bias_correction": "seasonal",
+    "category_probabilities": "seasonal",
+    "blend_multi_model": "seasonal",
+    "forecast_anomaly_from_model_climo": "seasonal",
+    "compute_enso_indices": "seasonal",
+    "region_mask": "seasonal",
+    "seasonal_region_table": "seasonal",
+    "CMIP6": "seasonal",
+    "gis_feature_query": "geo_osm",
+    "gis_feature_stats": "geo_osm",
+    "gis_distance_matrix": "geo_osm",
+    "gis_overlay": "geo_osm",
+    "gis_source_metadata": "geo_osm",
+    "composite_satellite_environmental_image": "satellite",
+    "gee_fetch_sentinel2_indices": "satellite",
+    "gee_index_area_stats": "satellite",
+    "gee_fetch_truecolor_thumbnail": "satellite",
+    "segment_objects": "satellite",
+    "ground_objects": "satellite",
+    "detect_change": "satellite",
+    "describe_image_vlm": "satellite",
+    "draw_geometries_on_image": "satellite",
+    "plot_region_map": "visualization",
+    "plot_ensemble_mean_map": "visualization",
+    "plot_spread_map": "visualization",
+    "plot_confidence_map": "visualization",
+    "plot_spaghetti_map": "visualization",
+    "plot_tercile_map": "visualization",
+    "plot_anomaly_map": "visualization",
+    "plot_skill_map": "visualization",
+    "MeteoAQ": "reanalysis",
+    "MSWEP": "reanalysis",
+    "impact_aquacrop_run": "simulation",
+    "impact_dssat_run": "simulation",
+    "impact_climada_run": "simulation",
+    "impact_health_utci": "simulation",
+    "impact_health_erf": "simulation",
+    "impact_energyplus_run": "simulation",
+    "impact_sumo_run": "simulation",
+    "weather_monthly_to_daily": "simulation",
+    "weather_to_epw": "simulation",
+    "hazard_overlay_osm": "simulation",
+    "extract_exposure_layers": "simulation"
+  },
+  "metric_tool_to_group": {
+    "gis_resolve_region": "geo_osm",
+    "web_search_serper": "web_research",
+    "summarize_web_page": "web_research",
+    "stream_data_to_math_agent": "math_agent",
+    "run_math_agent": "math_agent",
+    "describe_netcdf_variables": "data_reading",
+    "inspect_netcdf": "data_reading",
+    "read_netcdf_data": "data_reading",
+    "fetch_era5": "reanalysis",
+    "build_era5_climatology": "reanalysis",
+    "count_era5_events": "reanalysis",
+    "temporal_aggregate": "reanalysis",
+    "winds_basic": "reanalysis",
+    "humidity_basic": "reanalysis",
+    "moisture_integrals": "reanalysis",
+    "kinematics": "reanalysis",
+    "vertical_shear": "reanalysis",
+    "region_reduce": "reanalysis",
+    "run_aurora_forecast": "forecast_models",
+    "run_pangu_forecast": "forecast_models",
+    "regrid_to_target_grid": "forecast_models",
+    "run_tc_tracks_from_era5": "forecast_models",
+    "harmonize_grid": "ensemble_verify",
+    "anomaly_and_climo": "ensemble_verify",
+    "smooth_gaussian_field": "ensemble_verify",
+    "aggregate_ensemble": "ensemble_verify",
+    "ensemble_spread": "ensemble_verify",
+    "normalized_spread": "ensemble_verify",
+    "event_probability": "ensemble_verify",
+    "emos_calibration": "ensemble_verify",
+    "confidence_index": "ensemble_verify",
+    "lagged_ic_ensemble": "ensemble_verify",
+    "ehf_heatwave": "ensemble_verify",
+    "verify": "ensemble_verify",
+    "fetch_c3s_seasonal": "seasonal",
+    "progressive_cds_constraints": "seasonal",
+    "standardize_seasonal_files": "seasonal",
+    "aggregate_to_season": "seasonal",
+    "fit_bias_correction": "seasonal",
+    "apply_bias_correction": "seasonal",
+    "category_probabilities": "seasonal",
+    "blend_multi_model": "seasonal",
+    "forecast_anomaly_from_model_climo": "seasonal",
+    "compute_enso_indices": "seasonal",
+    "region_mask": "seasonal",
+    "seasonal_region_table": "seasonal",
+    "CMIP6": "seasonal",
+    "gis_feature_query": "geo_osm",
+    "gis_feature_stats": "geo_osm",
+    "gis_distance_matrix": "geo_osm",
+    "gis_overlay": "geo_osm",
+    "gis_source_metadata": "geo_osm",
+    "composite_satellite_environmental_image": "satellite",
+    "gee_fetch_sentinel2_indices": "satellite",
+    "gee_index_area_stats": "satellite",
+    "gee_fetch_truecolor_thumbnail": "satellite",
+    "segment_objects": "satellite",
+    "ground_objects": "satellite",
+    "detect_change": "satellite",
+    "describe_image_vlm": "satellite",
+    "draw_geometries_on_image": "satellite",
+    "plot_region_map": "visualization",
+    "plot_ensemble_mean_map": "visualization",
+    "plot_spread_map": "visualization",
+    "plot_confidence_map": "visualization",
+    "plot_spaghetti_map": "visualization",
+    "plot_tercile_map": "visualization",
+    "plot_anomaly_map": "visualization",
+    "plot_skill_map": "visualization",
+    "MeteoAQ": "reanalysis",
+    "MSWEP": "reanalysis",
+    "impact_aquacrop_run": "simulation",
+    "impact_dssat_run": "simulation",
+    "impact_climada_run": "simulation",
+    "impact_health_utci": "simulation",
+    "impact_health_erf": "simulation",
+    "impact_energyplus_run": "simulation",
+    "impact_sumo_run": "simulation",
+    "weather_monthly_to_daily": "simulation",
+    "weather_to_epw": "simulation",
+    "hazard_overlay_osm": "simulation",
+    "extract_exposure_layers": "simulation"
+  },
+  "tool_aliases": {
+    "core_inspect_netcdf": "inspect_netcdf",
+    "seasonal_region_mask": "region_mask",
+    "crawl_meteo_aq": "MeteoAQ",
+    "crawl_cmip6": "CMIP6",
+    "crawl_mswep": "MSWEP"
+  },
+  "imported_but_not_registered": {
+    "crawl_era5": {
+      "resolves_to": "ERA5",
+      "reason": "Imported in SingleAgent.py but not registered as a callable tool; ERA5 retrieval is covered by `fetch_era5` in the `reanalysis` grouping."
+    }
+  },
+  "meta_tools": {
+    "reset_equipped_tools": {
+      "group": "meta",
+      "exclude_from_metrics": true,
+      "reason": "Tool-budget and group-switch housekeeping rather than domain work."
+    }
+  }
+}

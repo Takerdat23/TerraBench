@@ -1,5 +1,5 @@
 tooluse_weights:
-  ToolAcc: 0.30
+  ToolAcc_relaxed: 0.30
   InstAcc: 0.15
   ArgAcc: 0.20
   CategoryF1: 0.15
