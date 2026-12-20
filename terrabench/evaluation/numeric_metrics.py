@@ -1,67 +1,39 @@
-"""Numeric and exact-answer metrics."""
+"""Numeric answer compatibility API backed by the ClimateAgent scorer."""
 
 from __future__ import annotations
 
+from dataclasses import asdict
 from typing import Any
 
+from terrabench.evaluation import trace_metrics as canonical
+from terrabench.evaluation.adapters import answer_payload
 from terrabench.schemas.answer_schema import NumericGroundTruth
 
 
 def normalize_answer_fields(payload: Any) -> dict[str, Any]:
-    """Normalize prediction payloads to `{key: value}`."""
+    """Return fields using canonical parsing; scoring retains full records."""
 
-    if isinstance(payload, dict) and "answers" in payload:
-        payload = payload["answers"]
-    if isinstance(payload, dict) and "final_json" in payload:
-        payload = payload["final_json"]
-    if isinstance(payload, list):
-        result = {}
-        for item in payload:
-            if isinstance(item, dict) and "key" in item and "value" in item:
-                result[str(item["key"])] = item["value"]
-        return result
-    if isinstance(payload, dict):
-        if "key" in payload and "value" in payload:
-            return {str(payload["key"]): payload["value"]}
-        return {str(key): value for key, value in payload.items() if key not in {"trace", "metadata"}}
-    return {}
-
-
-def _is_number(value: Any) -> bool:
-    if isinstance(value, bool) or value is None:
-        return False
-    try:
-        float(value)
-    except (TypeError, ValueError):
-        return False
-    return True
+    fields = canonical._extract_answer_fields(answer_payload(payload))
+    return {field.key: field.value for field in fields}
 
 
 def field_hit(predicted: Any, truth: NumericGroundTruth) -> tuple[float, str]:
-    """Score one field using exact or tolerance matching."""
-
-    if predicted is None:
-        return 0.0, "missing"
-    expected = truth.value
-    if _is_number(expected):
-        if not _is_number(predicted):
-            return 0.0, "unparseable"
-        expected_float = float(expected)
-        predicted_float = float(predicted)
-        tolerance = max(truth.abs_tol, truth.rel_tol * max(abs(expected_float), truth.floor_scale))
-        return (1.0, "within_tolerance") if abs(predicted_float - expected_float) <= tolerance else (0.0, "outside_tolerance")
-    if isinstance(expected, bool):
-        return (1.0, "exact") if bool(predicted) is expected else (0.0, "mismatch")
-    return (1.0, "exact") if predicted == expected else (0.0, "mismatch")
+    expected = canonical._extract_answer_fields(asdict(truth))[0]
+    actual = canonical.AnswerField(truth.key, predicted, None, None, None)
+    result = canonical._score_answer_field(actual, expected)
+    return float(result["Hit@tol"]), str(result["comparison"])
 
 
 def compute_numscore(prediction: Any, ground_truth: list[NumericGroundTruth]) -> dict[str, Any]:
-    predictions = normalize_answer_fields(prediction)
-    details = []
-    hits = []
-    for truth in ground_truth:
-        score, reason = field_hit(predictions.get(truth.key), truth)
-        hits.append(score)
-        details.append({"key": truth.key, "score": score, "reason": reason})
-    score = sum(hits) / len(hits) if hits else 0.0
-    return {"Hit@tol": score, "NumScore": score, "field_scores": details}
+    """Use canonical field alignment, tolerance scale, and soft numeric score."""
+
+    predicted = canonical._extract_answer_fields(answer_payload(prediction))
+    expected = canonical._extract_answer_fields([asdict(field) for field in ground_truth])
+    aligned, extra = canonical._align_answer_fields(predicted, expected)
+    details = [canonical._score_answer_field(pred, gt) for pred, gt, _ in aligned]
+    return {
+        "Hit@tol": canonical._mean(field["Hit@tol"] for field in details),
+        "NumScore": canonical._mean(field["NumScore"] for field in details),
+        "field_scores": details,
+        "extra_pred_fields": extra,
+    }

@@ -2,15 +2,22 @@
   "metadata": {
     "synthetic": true
   },
-  "steps": [
+  "trajectory": [
     {
-      "type": "tool",
+      "type": "tools",
       "name": "mock_numeric_answer",
-      "arguments": {
+      "args": {
         "answer_key": "mock_score"
-      },
-      "status": "success",
-      "content": "Synthetic reference trace for public smoke testing."
+      }
+    },
+    {
+      "type": "observation",
+      "name": "mock_numeric_answer",
+      "output": [{"type": "text", "text": "{\"value\": 1.0}"}]
+    },
+    {
+      "type": "answer",
+      "content": "The normalized mock score is 1.0."
     }
   ]
 }

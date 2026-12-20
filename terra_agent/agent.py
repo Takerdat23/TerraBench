@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
@@ -29,8 +30,27 @@ class TerraAgent:
         )
         answer_key = loaded.question.answer_keys[0] if loaded.question.answer_keys else "answer"
         value = result.data.get("value", 1.0)
+        answers = [
+            {
+                "key": answer_key,
+                "value": value,
+                "abs_tol": 0.0,
+                "rel_tol": 0.0,
+                "floor_scale": 1e-6,
+            }
+        ]
+        observation = result.data if result.status == "success" else {"error": result.summary}
+        trajectory = [
+            {"type": "tools", "name": tool.name, "args": {"answer_key": answer_key}},
+            {
+                "type": "observation",
+                "name": tool.name,
+                "output": [{"type": "text", "text": json.dumps(observation)}],
+            },
+            {"type": "answer", "content": f"The normalized mock score is {value}."},
+        ]
         prediction = {
-            "answers": [{"key": answer_key, "value": value}],
+            "answers": answers,
             "trace": [
                 {
                     "type": "tool",
@@ -40,7 +60,13 @@ class TerraAgent:
                     "content": result.summary,
                 }
             ],
+            "trajectory": trajectory,
             "metadata": {"mode": "mock" if self.mock_tools else "dry_run" if self.dry_run else "local"},
         }
         write_json(out / "prediction.json", prediction)
+        write_json(out / "number_prediction.json", answers)
+        write_json(
+            out / "Main_trace.json",
+            {"metadata": prediction["metadata"], "trajectory": trajectory},
+        )
         return prediction

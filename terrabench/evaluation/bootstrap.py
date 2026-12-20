@@ -17,7 +17,16 @@ def _load_metric_rows(metrics_dir: str | Path) -> list[dict[str, float]]:
                 rows.append({key: float(value) for key, value in row.items() if key != "item_id" and value not in {"", None}})
     for path in Path(metrics_dir).glob("*.json"):
         payload = __import__("json").loads(path.read_text(encoding="utf-8"))
-        if isinstance(payload, dict) and "metrics" in payload:
+        if not isinstance(payload, dict):
+            continue
+        # A batch report contributes one observation per item, not one aggregate.
+        item_rows = payload.get("rows") or payload.get("details", {}).get("rows")
+        if item_rows:
+            rows.extend(
+                {key: float(value) for key, value in row["metrics"].items()}
+                for row in item_rows
+            )
+        elif "metrics" in payload:
             rows.append({key: float(value) for key, value in payload["metrics"].items()})
     return rows
 

@@ -107,6 +107,9 @@ code-agent = [
 [tool.setuptools.packages.find]
 include = ["terrabench*", "terra_agent*"]
 
+[tool.setuptools.package-data]
+"terrabench.evaluation" = ["tool_group_mapping.json"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
