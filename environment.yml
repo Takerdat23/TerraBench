@@ -50,7 +50,8 @@ dependencies:
 
   - pip:
       # Agent and model API runtime.
-      - agentscope
+      - agentscope>=1.0.21,<2
+      - mcp>=1.13,<2
       - gymnasium
       - python-dotenv
       - openai
@@ -89,7 +90,10 @@ dependencies:
       - microsoft-aurora
       - onnxruntime
       - torch
-      - transformers
+      - torchvision
+      - transformers>=4.57.0,<6
+      - huggingface-hub>=0.34
+      - safetensors
       - qwen-vl-utils
 
       # Simulator-side Python packages.

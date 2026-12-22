@@ -36,6 +36,7 @@ from terra_agent.full_agent.prompts import (
     load_system_prompt,
 )
 from terra_agent.full_agent.toolkit import create_toolkit
+from terra_agent.full_agent.tool_image_routing import ToolImageFormatter, ToolImageRouter
 from terra_agent.full_agent.tracing.logger import TraceLogger
 from terra_agent.full_agent.tracing.writer import TraceWriter
 from terra_agent.full_agent.utils import (
@@ -83,15 +84,27 @@ async def _run_single_interaction(
         os.environ.setdefault("WEB_ARCHIVE_DEFAULT", "true")
 
     math_agent_stop_state = _MathAgentStopState(stop_on_math_agent_status_codes)
+    provider = (model_provider or _env_value("CLIMATE_AGENT_MODEL_PROVIDER", "openai")).strip() or "openai"
+    model, formatter = _build_chat_backend(provider)
+    trace_output_dir = agent_dest_dir or Path(_env_value("CLIMATE_AGENT_TRACE_DIR", "./logs/trajectories"))
+    image_router = ToolImageRouter(
+        provider=provider,
+        model_name=model.model_name,
+        formatter=formatter,
+        base_url=str(getattr(getattr(model, "client", None), "base_url", "")),
+        artifact_dir=(agent_data_dir or trace_output_dir / "data") / "image_inputs",
+    )
+    if image_router.enabled:
+        formatter = ToolImageFormatter(formatter)
+    LOGGER.info("Central-agent tool image routing: %s", image_router.summary())
     toolkit = create_toolkit(
         tool_mode,
         tool_base_url,
         agent_data_dir=agent_data_dir,
         math_agent_stop_state=math_agent_stop_state,
+        tool_result_postprocess=image_router,
     )
 
-    provider = (model_provider or _env_value("CLIMATE_AGENT_MODEL_PROVIDER", "openai")).strip() or "openai"
-    model, formatter = _build_chat_backend(provider)
     reporter = None
     if report_detail:
         reporter = TokenUsageReporter(logger=LOGGER)
@@ -122,7 +135,6 @@ async def _run_single_interaction(
 
     user_msg = Msg(name="user", content=user_request, role="user")
 
-    trace_output_dir = agent_dest_dir or _env_value("CLIMATE_AGENT_TRACE_DIR", "./logs/trajectories")
     trace_writer = TraceWriter(
         output_dir=trace_output_dir,
         file_prefix="single_agent",
@@ -188,6 +200,7 @@ async def _run_single_interaction(
             "model_provider": provider,
             "compress_history": compress_history,
             "compress_current_trace": compress_current_trace,
+            "tool_image_routing": image_router.summary(),
         },
     )
 
@@ -203,12 +216,14 @@ async def _run_single_interaction(
             "current_trace_path": str(current_path) if current_path else None,
             "compress_history": compress_history,
             "compress_current_trace": compress_current_trace,
+            "tool_image_routing": image_router.summary(),
         },
     )
 
     try:
         await agent(user_msg)
     finally:
+        trace_writer.metadata["tool_image_routing"] = image_router.summary()
         messages = await agent.memory.get_memory()
         trace_writer.add_messages(messages)
         trace_path = trace_writer.finalize()
@@ -315,7 +330,7 @@ async def main(
     for row_index in selected_rows:
         row = rows[row_index - 1]
         row_request = _build_request_for_mode(row, request_mode=csv_request_mode)
-        row_dest = _build_row_destination(base_dest, row_index=row_index)
+        row_dest = _build_row_destination(base_dest, row_index=row_index, row=row)
         row_dest.mkdir(parents=True, exist_ok=True)
         _write_question_input(row_dest, row_index=row_index, row=row, user_request=row_request)
 

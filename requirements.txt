@@ -1,4 +1,6 @@
 numpy
+agentscope>=1.0.21,<2
+mcp>=1.13,<2
 pandas
 pyyaml
 pytest
@@ -48,5 +50,11 @@ retry-requests
 microsoft-aurora
 onnxruntime
 torch
-transformers
+torchvision
+transformers>=4.57.0,<6
+huggingface-hub>=0.34
+safetensors
+scipy
+pyproj
+shapely
 qwen-vl-utils

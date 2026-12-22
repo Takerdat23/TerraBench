@@ -40,7 +40,10 @@ def _parse_status_codes(value: str) -> set[int]:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Run CSV inference with Context + Question + Output Template and Q-index output folders."
+        description=(
+            "Run CSV inference with Context + Question + Output Template. "
+            "Preserve Task ID folders when present, otherwise use Q-index folders."
+        )
     )
     parser.add_argument(
         "--tool-mode",
@@ -81,7 +84,10 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--agent-dest",
-        help="Destination folder. Defaults to the CSV's parent directory so outputs appear as Q1, Q2, ... beside the CSV.",
+        help=(
+            "Prediction root. Release Task IDs create Set_1/Q1, Set_2/Q1, etc. "
+            "CSVs without Task ID create Q1, Q2, etc. Defaults to the CSV's parent directory."
+        ),
     )
     parser.add_argument(
         "--current-trace",
@@ -96,7 +102,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--auto-resume-from-dest",
         action="store_true",
-        help="Auto-load the latest trace from each Q-folder before resuming that row.",
+        help="Auto-load the latest trace from each task folder before resuming that row.",
     )
     parser.add_argument(
         "--report-detail",
@@ -129,8 +135,8 @@ def parse_args() -> argparse.Namespace:
         "--evaluation-mode",
         action="store_true",
         help=(
-            "Write the extracted <final_json> sidecar as "
-            f"{DEFAULT_EVAL_NUMBER_JSON_FILENAME} instead of number_ground_truth.json."
+            "Compatibility flag: inference always writes "
+            f"{DEFAULT_EVAL_NUMBER_JSON_FILENAME} by default."
         ),
     )
     parser.add_argument(
@@ -138,7 +144,7 @@ def parse_args() -> argparse.Namespace:
         default="",
         help=(
             "Optional explicit filename for the extracted <final_json> sidecar. "
-            "Overrides --evaluation-mode when provided."
+            f"Defaults to {DEFAULT_EVAL_NUMBER_JSON_FILENAME}."
         ),
     )
     return parser.parse_args()
@@ -154,9 +160,7 @@ def _default_agent_dest(agent_csv: str) -> str:
 if __name__ == "__main__":
     args = parse_args()
     os.environ.setdefault("TERRABENCH_PROMPT_PATH", str(DEFAULT_PROMPT_PATH))
-    number_json_filename = args.number_json_filename or (
-        DEFAULT_EVAL_NUMBER_JSON_FILENAME if args.evaluation_mode else "number_ground_truth.json"
-    )
+    number_json_filename = args.number_json_filename or DEFAULT_EVAL_NUMBER_JSON_FILENAME
     asyncio.run(
         run_single_agent_main(
             tool_mode=args.tool_mode,

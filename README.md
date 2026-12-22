@@ -1,12 +1,13 @@
 # TerraBench
 
-TerraBench is a research benchmark for evaluating whether agents can reason over heterogeneous Earth-system data. TerraAgent is the companion agent/tool-execution framework used to run benchmark workflows and record structured traces.
+TerraBench contains **470 agentic tasks** for evaluating reasoning over heterogeneous Earth-system data. TerraAgent is the companion agent/tool-execution framework used to run benchmark workflows and record structured traces.
 
 ## Repository Metadata
 
 - Repository: [Takerdat23/TerraBench](https://github.com/Takerdat23/TerraBench)
 - Python packages: `terrabench`, `terra_agent`
-- License: MIT
+- Dataset: [TakerDatNLP/TerraBench on Hugging Face](https://huggingface.co/datasets/TakerDatNLP/TerraBench)
+- Code license: MIT; dataset license: CC BY-NC 4.0
 
 ## Overview Figures
 
@@ -20,9 +21,14 @@ TerraBench contains benchmark schemas, data loaders, trace utilities, evaluation
 
 The benchmark tracks are:
 
-- Fundamentals
-- Simulator-Grounded
-- Document-Grounded Verification
+- Fundamentals: 266 tasks
+- Simulator-Grounded: 86 tasks
+- Document-Grounded Verification: 118 tasks
+
+The tool framework includes SAM2 segmentation (`segment_objects`), Grounding DINO
+object grounding (`ground_objects`), and image change detection (`detect_change`).
+See [the 470-task setup guide](docs/benchmark_470.md) for data loading, perception
+model setup, and inference commands.
 
 ## What Is TerraAgent?
 
@@ -85,7 +91,7 @@ scripts/start_code_agent.sh
 ```
 
 The TerraAgent tool registry exposes this endpoint as `code_agent`. See
-[docs/code_agent.md](docs/code_agent.md) for request examples and operational
+[code-agent README](terra_agent/code_agent/README.md) for request examples and operational
 settings.
 
 ## Full Agent Runtime
@@ -102,7 +108,7 @@ python scripts/run_full_agent.py \
   --agent-dest outputs/full_agent_run
 ```
 
-See [docs/full_agent_run.md](docs/full_agent_run.md) for the step-by-step flow
+See [the benchmark setup guide](docs/benchmark_470.md) for the step-by-step flow
 from starting the code agent to running a full agent request.
 
 ## Running Evaluation
@@ -142,6 +148,10 @@ formulas, input schema, migration notes, and scorer provenance.
 ## Tool Registry Overview
 
 Tools implement `terra_agent.tools.base.BaseTool` and register through `terra_agent.tools.registry.register_tool`. New tools can be added without editing the agent runner or benchmark evaluator.
+
+The three perception tools are registered in the `satellite` group in both the
+lightweight registry and the full AgentScope runtime. Model weights load on first
+use; listing tools and loading or scoring saved records do not download models.
 
 ## External Dependencies And API Credentials
 
@@ -190,11 +200,14 @@ works when using the code-agent or agent-framework components:
 
 ## License
 
-TerraBench is released under the MIT License. See [LICENSE](LICENSE).
+The code is released under the MIT License. See [LICENSE](LICENSE). The separately
+hosted [dataset](https://huggingface.co/datasets/TakerDatNLP/TerraBench) uses
+CC BY-NC 4.0. External models and data retain their respective licenses.
 
 ## Known Limitations
 
 - The included example is synthetic and intentionally small.
 - Official simulator engines are not bundled.
 - Mock TerraAgent execution is provided for tests and public smoke runs.
-- Full benchmark data access and final artifact-hosting URLs require a human release decision.
+- Downloading a private dataset snapshot requires an account with access. Live
+  workflows also require their input data, model weights, and configured services.

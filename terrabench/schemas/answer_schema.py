@@ -24,13 +24,13 @@ class AnswerField:
 
 @dataclass(frozen=True)
 class NumericGroundTruth:
-    """Ground-truth field with explicit numeric tolerance metadata."""
+    """Reference field, retaining null tolerance metadata from the release."""
 
     key: str
     value: Any
-    abs_tol: float
-    rel_tol: float
-    floor_scale: float
+    abs_tol: float | None
+    rel_tol: float | None
+    floor_scale: float | None
 
     @classmethod
     def from_mapping(cls, payload: dict[str, Any]) -> "NumericGroundTruth":
@@ -40,7 +40,7 @@ class NumericGroundTruth:
         return cls(
             key=str(payload["key"]),
             value=payload["value"],
-            abs_tol=float(payload["abs_tol"]),
-            rel_tol=float(payload["rel_tol"]),
-            floor_scale=float(payload["floor_scale"]),
+            abs_tol=None if payload["abs_tol"] is None else float(payload["abs_tol"]),
+            rel_tol=None if payload["rel_tol"] is None else float(payload["rel_tol"]),
+            floor_scale=None if payload["floor_scale"] is None else float(payload["floor_scale"]),
         )

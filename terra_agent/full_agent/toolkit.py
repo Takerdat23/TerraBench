@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import functools
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, get_type_hints
 
 from agentscope.tool import Toolkit
 
@@ -71,6 +71,11 @@ from terra_agent.tools.climate.gee_satellite_tools import (
     gee_fetch_truecolor_thumbnail,
 )
 from terra_agent.tools.climate.image_caption_tool import describe_image_vlm
+from terra_agent.tools.climate.geospatial_perception import (
+    detect_change,
+    ground_objects,
+    segment_objects,
+)
 from terra_agent.tools.climate.ensemble_toolkit import (
     harmonize_grid,
     anomaly_and_climo,
@@ -126,6 +131,7 @@ def create_toolkit(
     *,
     agent_data_dir: Path | None = None,
     math_agent_stop_state: _MathAgentStopState | None = None,
+    tool_result_postprocess: Callable[..., Any] | None = None,
 ) -> Toolkit:
     """Register agent tools using either local implementations or HTTP proxies."""
     toolkit = Toolkit()
@@ -211,6 +217,9 @@ def create_toolkit(
         gee_fetch_sentinel2_indices,
         gee_index_area_stats,
         gee_fetch_truecolor_thumbnail,
+        segment_objects,
+        ground_objects,
+        detect_change,
         describe_image_vlm,
         draw_geometries_on_image,
     )
@@ -310,10 +319,15 @@ def create_toolkit(
     )
     toolkit.create_tool_group(
         group_name="satellite",
-        description="Remote-sensing composites, Earth Engine imagery, and image interpretation tools.",
+        description=(
+            "Remote-sensing composites, Earth Engine imagery, object grounding, "
+            "segmentation, change detection, and image interpretation tools."
+        ),
         notes=(
             "Activate this group for Sentinel-2 products, area statistics, environmental image composites, "
-            "thumbnail generation, and visual interpretation."
+            "thumbnail generation, object grounding/segmentation, bi-temporal change detection, "
+            "and visual interpretation. Prefer GeoTIFF inputs so perception masks retain "
+            "their actual raster grid and valid-image support."
         ),
     )
     toolkit.create_tool_group(
@@ -347,11 +361,18 @@ def create_toolkit(
         *,
         group_name: str = "basic",
     ) -> None:
+        # AgentScope 1.0.x needs resolved annotations for optional perception
+        # arguments when generating its Pydantic JSON schemas.
+        try:
+            tool.__annotations__ = get_type_hints(tool)
+        except (NameError, TypeError):
+            pass
         #Set to false if want to save tokens
         toolkit.register_tool_function(
             log_tool_errors(tool),
             group_name=group_name,
             include_long_description=True,
+            postprocess_func=tool_result_postprocess,
         )
 
     for tool in basic_tools:

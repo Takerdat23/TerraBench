@@ -85,6 +85,9 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
     ("osm_travel_time_matrix", "terra_agent.tools.climate.routing_tools", "osm_travel_time_matrix", "geo_osm"),
     # Satellite and image interpretation. GEE tools are native too; these names are
     # registered there and intentionally not duplicated here.
+    ("segment_objects", "terra_agent.tools.climate.geospatial_perception", "segment_objects", "satellite"),
+    ("ground_objects", "terra_agent.tools.climate.geospatial_perception", "ground_objects", "satellite"),
+    ("detect_change", "terra_agent.tools.climate.geospatial_perception", "detect_change", "satellite"),
     ("describe_image_vlm", "terra_agent.tools.climate.image_caption_tool", "describe_image_vlm", "satellite"),
     ("draw_geometries_on_image", "terra_agent.tools.climate.image_overlay_tool", "draw_geometries_on_image", "satellite"),
     # Visualization.
@@ -200,7 +203,7 @@ def _extract_artifacts(metadata: dict[str, Any]) -> list[ToolArtifact]:
     artifacts: list[ToolArtifact] = []
     candidates = metadata.get("artifacts")
     if not isinstance(candidates, list):
-        return artifacts
+        candidates = []
     for item in candidates:
         if not isinstance(item, dict):
             continue
@@ -214,6 +217,22 @@ def _extract_artifacts(metadata: dict[str, Any]) -> list[ToolArtifact]:
                 description=item.get("description") or item.get("label"),
             )
         )
+    # Perception tools expose their scientific products separately so callers
+    # can distinguish masks, valid support, vectors, and display overlays.
+    known_paths = {artifact.path for artifact in artifacts}
+    for key, kind in (
+        ("raster_path", "raster"),
+        ("valid_mask_path", "raster"),
+        ("vector_path", "geojson"),
+        ("overlay_path", "image"),
+        ("magnitude_path", "image"),
+        ("detections_path", "json"),
+        ("objects_vector_path", "geojson"),
+    ):
+        path = metadata.get(key)
+        if isinstance(path, str) and path and path not in known_paths:
+            artifacts.append(ToolArtifact(path=path, type=kind, description=key))
+            known_paths.add(path)
     return artifacts
 
 
@@ -238,4 +257,3 @@ def _register_spec(tool_name: str, module_name: str, attr_name: str, group: str)
 
 for spec in TOOL_SPECS:
     _register_spec(*spec)
-
