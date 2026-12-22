@@ -9,7 +9,7 @@ TerraBench contains **470 agentic tasks** for evaluating reasoning over heteroge
 
 - Repository: [Takerdat23/TerraBench](https://github.com/Takerdat23/TerraBench)
 - Python packages: `terrabench`, `terra_agent`
-- Dataset: [TakerDatNLP/TerraBench on Hugging Face](https://huggingface.co/datasets/TakerDatNLP/TerraBench)
+- Dataset: [TakerDat237/TerraBench on Hugging Face](https://huggingface.co/datasets/TakerDat237/TerraBench)
 - Code license: MIT; dataset license: CC BY-NC 4.0
 
 ## Overview Figures
