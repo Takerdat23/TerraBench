@@ -80,7 +80,9 @@ def _get_row_value(row: dict[str, Any], *aliases: str) -> str:
 
 
 def _extract_output_template_text(row: dict[str, Any]) -> str:
-    answer_text = _get_row_value(row, "Answer", "Answer (ground-truth objective)")
+    # Released question CSVs put the public output template in Answer. An
+    # annotation-only ground-truth field must never become an inference prompt.
+    answer_text = _get_row_value(row, "Answer")
     if not answer_text:
         return ""
 
@@ -96,7 +98,7 @@ def _extract_output_template_text(row: dict[str, Any]) -> str:
         match = re.search(pattern, answer_text)
         if match:
             return match.group(0).strip()
-    return answer_text.strip()
+    return ""
 
 
 def _build_inference_request_from_row(row: dict[str, Any]) -> str:
@@ -160,7 +162,16 @@ def _resolve_selected_rows(
     return list(range(start, end + 1))
 
 
-def _build_row_destination(base_dest: Path, *, row_index: int) -> Path:
+def _build_row_destination(
+    base_dest: Path, *, row_index: int, row: dict[str, Any] | None = None,
+) -> Path:
+    """Preserve release IDs under a shared prediction root; retain legacy Q IDs."""
+    task_id = _get_row_value(row or {}, "Task ID")
+    if task_id:
+        parts = task_id.split("/")
+        if any(not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", part) for part in parts):
+            raise ValueError(f"Task ID must be a safe relative path, got {task_id!r}.")
+        return base_dest.joinpath(*parts)
     return base_dest / f"Q{row_index}"
 
 

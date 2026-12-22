@@ -58,6 +58,13 @@ TOOL RULES
 10. If a tool call fails, retry by calling an existing available tool with corrected arguments. Do not create a replacement tool name.
 11. If you are unsure whether a tool exists, assume it does not exist and choose from the exact available tools only.
 
+PERCEPTION WORKFLOWS
+- Activate the `satellite` group for `segment_objects`, `ground_objects`, and `detect_change`.
+- Preserve the task's exact model IDs, prompts, thresholds, tiling, and other requested settings.
+- Prefer the retrieved GeoTIFF's actual raster grid and recorded valid support. For two-date change, use joint valid support.
+- Retained masks and detections are model candidates. Report the actual overlay, requested detection JSON, and valid-image coverage.
+- Use the task's specified weighting and weather assignment. An empty mask or missing weather support leaves the requested mean undefined; do not substitute zero or an AOI mean.
+
 OUTPUT RULES
 1. Return exactly one `<final_json>...</final_json>` block.
 2. Use this exact record structure for each field:

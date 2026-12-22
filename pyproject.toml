@@ -20,6 +20,18 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest", "ruff"]
 simulators = ["aquacrop", "pythermalcomfort", "eclipse-sumo"]
+perception = [
+  "pillow",
+  "scipy",
+  "rasterio",
+  "pyproj",
+  "shapely",
+  "torch",
+  "torchvision",
+  "transformers>=4.57.0,<6",
+  "huggingface-hub>=0.34",
+  "safetensors",
+]
 web = [
   "requests",
   "python-dotenv",
@@ -40,7 +52,8 @@ satellite = [
   "rasterio",
 ]
 full-agent = [
-  "agentscope",
+  "agentscope>=1.0.21,<2",
+  "mcp>=1.13,<2",
   "python-dotenv",
   "requests",
   "tenacity",
@@ -77,7 +90,10 @@ full-agent = [
   "microsoft-aurora",
   "onnxruntime",
   "torch",
-  "transformers",
+  "torchvision",
+  "transformers>=4.57.0,<6",
+  "huggingface-hub>=0.34",
+  "safetensors",
   "qwen-vl-utils",
   "aquacrop",
   "pythermalcomfort",
@@ -108,6 +124,7 @@ code-agent = [
 include = ["terrabench*", "terra_agent*"]
 
 [tool.setuptools.package-data]
+terra_agent = ["prompts/**/*.yaml", "prompts/**/*.md", "prompts/**/*.txt"]
 "terrabench.evaluation" = ["tool_group_mapping.json"]
 
 [tool.pytest.ini_options]
