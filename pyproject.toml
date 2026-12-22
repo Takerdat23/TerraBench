@@ -109,15 +109,10 @@ code-agent = [
   "rpyc",
   "docker",
   "gymnasium",
-  "scikit-learn",
-  "mysql-connector-python",
   "rich",
-  "tqdm",
   "openai",
   "anthropic",
-  "google-generativeai",
   "config",
-  "simplejson",
 ]
 
 [tool.setuptools.packages.find]
@@ -125,6 +120,7 @@ include = ["terrabench*", "terra_agent*"]
 
 [tool.setuptools.package-data]
 terra_agent = ["prompts/**/*.yaml", "prompts/**/*.md", "prompts/**/*.txt"]
+"terra_agent.code_agent" = ["claude_prompt.yaml", "LICENSE.md"]
 "terrabench.evaluation" = ["tool_group_mapping.json"]
 
 [tool.pytest.ini_options]

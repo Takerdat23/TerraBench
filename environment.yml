@@ -68,15 +68,8 @@ dependencies:
       - tenacity
       - certifi
       - pypdf
-      - rpyc
-      - docker
-      - gymnasium
-      - scikit-learn
-      - mysql-connector-python
       - rich
-      - tqdm
       - config
-      - simplejson
 
       # Climate data access.
       - cdsapi
@@ -103,4 +96,4 @@ dependencies:
 
       # Note: FAO AquaCrop standalone, DSSAT-CSM executables, EnergyPlus, and
       # BenMAP are configured by external paths/commands in .env; see
-      # EXTERNAL_SIMULATOR_DOWNLOAD_INSTRUCTIONS.txt.
+      # .env.example for the supported settings.

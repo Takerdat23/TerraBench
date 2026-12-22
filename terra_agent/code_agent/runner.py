@@ -9,19 +9,13 @@ from typing import Any, Dict, List, Optional, Tuple
 from terra_agent.code_agent.intercode.envs.ic_env import ACTION_EXEC, AGENT_OBS
 from terra_agent.code_agent.intercode.envs.python.python_env import PythonEnv
 from terra_agent.code_agent.intercode.utils import TraceLogger
-from terra_agent.code_agent.experiments.policies import ChatGPTPolicy
-from terra_agent.code_agent.experiments.utils import PROMPT_MAP
+from terra_agent.code_agent.runtime.policies import ChatGPTPolicy
+from terra_agent.code_agent.runtime.utils import PROMPT_MAP
 from rpyc.utils.classic import obtain
 from rpyc.core.netref import BaseNetref
 
 SETTING = "Python 3 Interpreter"
 DEFAULT_IMAGE = "intercode-python"
-
-
-def default_data_path() -> str:
-    """Resolve default MBPP dataset path relative to this file."""
-    root = os.path.dirname(os.path.abspath(__file__))
-    return os.path.join(root, "data", "python", "mbpp", "ic_mbpp.json")
 
 
 class CodeAgentRunner:
@@ -469,8 +463,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--data_path",
         type=str,
-        default=default_data_path(),
-        help="Path to dataset of math problems (default: MBPP subset).",
+        required=True,
+        help="Path to a user-supplied Python task dataset. The API does not need a dataset.",
     )
     parser.add_argument(
         "--image_name",

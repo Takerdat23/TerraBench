@@ -30,7 +30,10 @@ Add a pure function under `terrabench/evaluation/` and register it through `terr
 
 ## Adding Benchmark Items
 
-Use the schema in `docs/benchmark_schema.md`. Public examples must be sanitized and must not include answer leakage from held-out benchmark items.
+Follow the [item schemas](../terrabench/schemas/item_schema.py),
+[synthetic example](../examples/minimal_item/), and
+[release layout](../docs/benchmark_470.md). Public examples must be sanitized and
+must not include answer leakage from held-out benchmark items.
 
 ## Citation Expectations
 

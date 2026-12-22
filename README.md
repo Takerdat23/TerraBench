@@ -37,20 +37,21 @@ TerraAgent is the agent execution layer. It provides a common tool interface, pl
 ## Repository Structure
 
 ```text
-terrabench/          benchmark schemas, loaders, traces, metrics, registries
-terra_agent/         TerraAgent runner, full-agent runtime, prompts, and tools
-terra_agent/code_agent/
-                     InterCode-backed code-agent FastAPI service
-configs/             default paths, tools, and evaluation settings
-scripts/             thin CLI wrappers
-examples/            sanitized minimal benchmark item
-tests/               unit and smoke tests
-docs/                architecture, schema, metrics, and release docs
-data/sample/         tiny public sample data only
-outputs/             local run outputs, ignored except README/.gitkeep
-evaluation_results/  sample metric files
-archive/             internal legacy inventory notes
+terrabench/           benchmark schemas, loaders, traces, metrics, and registries
+terra_agent/          agent runtimes, prompts, forecast models, and tools
+  code_agent/         InterCode-backed code-agent FastAPI service and sandbox
+configs/              optional evaluation weights
+scripts/              CLI entry points
+examples/minimal_item/ synthetic item, predictions, and reference traces
+tests/                offline unit and integration tests
+docs/                 470-task setup guide and evaluation metrics
+assets/               overview figures
+.github/              contributing guide and code of conduct
 ```
+
+Downloaded datasets belong under `data/full/`; run outputs belong under
+`outputs/`. Both are created locally and ignored by Git. See
+[the setup guide](docs/benchmark_470.md) for the dataset layout.
 
 ## Installation
 
@@ -62,7 +63,15 @@ conda activate terrabench
 pip install -e .
 ```
 
-For the fuller conda environment:
+Install optional dependencies for the workflows you use:
+
+```bash
+pip install -e '.[dev]'                       # Offline tests and lint tools
+pip install -e '.[full-agent,code-agent]'      # Full agent and code-agent service
+```
+
+`requirements.txt` installs all three extras from `pyproject.toml`. For the
+fuller conda environment, including compiled geospatial dependencies and CLIMADA:
 
 ```bash
 conda env create -f environment.yml
@@ -120,7 +129,7 @@ traces with their answer sidecars:
 python -m terrabench.evaluation \
   --pred-root examples/minimal_item/prediction_trace.json \
   --gt-root examples/minimal_item/Main_trace.json \
-  --output-json outputs/example_eval/report.json \
+  --output-json outputs/native_example_eval/report.json \
   --strict-gt
 ```
 
@@ -163,16 +172,24 @@ cp .env.example .env
 
 External services and official simulators are optional for tests and smoke runs. Use `--mock-tools` for public smoke tests that require no credentials.
 
-## Reproducing Paper Metrics
+## Metric Reports
 
-From released metric files:
+After running the single-item evaluation above, summarize its saved metrics:
 
 ```bash
-python scripts/generate_report.py --metrics evaluation_results/metric_scores_sample --out outputs/reports
-python scripts/run_bootstrap.py --metrics evaluation_results/metric_scores_sample --out outputs/bootstrap
+python scripts/generate_report.py --metrics outputs/example_eval --out outputs/reports
 ```
 
-Full paper reproduction may require separately hosted traces, external data-service credentials, and configured simulator executables.
+`make report` runs that example evaluation and generates the report. For a full
+benchmark run, pass a directory containing its saved metric JSON or CSV files.
+Report the number of scored tasks alongside the results; reproducing a full run
+requires the released data, configured services, and any external simulators.
+
+## Contributing
+
+See the [contributing guide](.github/CONTRIBUTING.md) and
+[code of conduct](.github/CODE_OF_CONDUCT.md). Run `make test` and `make smoke`
+before submitting changes.
 
 ## Citation
 

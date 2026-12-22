@@ -14,10 +14,3 @@ from .gpt_api import (
     CompletionGPT,
     ChatGPT
 )
-# from .palm_api import (
-#     PalmChat,
-#     PalmCompletion
-# )
-# from .open_api import (
-#     HFChat
-# )

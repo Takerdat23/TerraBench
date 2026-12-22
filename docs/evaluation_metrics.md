@@ -11,7 +11,7 @@ converts older TerraBench input layouts before calling this scorer.
 python -m terrabench.evaluation \
   --pred-root examples/minimal_item/prediction_trace.json \
   --gt-root examples/minimal_item/Main_trace.json \
-  --output-json outputs/example_eval/report.json \
+  --output-json outputs/native_example_eval/report.json \
   --strict-gt
 ```
 
@@ -150,6 +150,11 @@ Here `--trace` is the reference trace; use `--pred-trace` for a separate predict
 trace when the prediction object has no embedded trace. The mock runner writes
 both the legacy `prediction.json` wrapper and native `Main_trace.json` and
 `number_prediction.json` files. New integrations should produce native files.
+
+The single-item command also accepts `--weights configs/evaluation.yaml` for
+explicit tool-use weights. That file contains the canonical weights above;
+copy it and adjust the values only when running a separately identified scoring
+variant.
 
 Scores from the earlier TerraBench implementation are not interchangeable with
 these results. Re-evaluate saved predictions and traces before comparing runs.

@@ -5,6 +5,3 @@ tooluse_weights:
   CategoryF1: 0.15
   OrderScore: 0.15
   ToolCallSuccessRate: 0.05
-
-numeric:
-  require_tolerance_fields: true
