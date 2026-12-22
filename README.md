@@ -193,6 +193,20 @@ before submitting changes.
 
 ## Citation
 
+If you use TerraBench, please cite:
+
+```bibtex
+@misc{nguyen2026terrabenchagentsreasonheterogeneous,
+  title = {TerraBench: Can Agents Reason Over Heterogeneous Earth-System Data?},
+  author = {Dat Tien Nguyen and Thao Nguyen and Fadillah Adamsyah Maani and Huy M. Le and Muhammad Umer Sheikh and Numan Saeed and Muhammad Haris Khan and Salman Khan},
+  year = {2026},
+  eprint = {2606.13148},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.AI},
+  url = {https://arxiv.org/abs/2606.13148}
+}
+```
+
 This repository builds on InterCode and AgentScope. Please cite these upstream
 works when using the code-agent or agent-framework components:
 
