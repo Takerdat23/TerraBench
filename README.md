@@ -1,5 +1,8 @@
 # TerraBench
 
+[![arXiv Paper](https://img.shields.io/badge/arXiv-Paper-b31b1b.svg)](https://arxiv.org/abs/2606.13148)
+[PDF](https://arxiv.org/pdf/2606.13148)
+
 TerraBench contains **470 agentic tasks** for evaluating reasoning over heterogeneous Earth-system data. TerraAgent is the companion agent/tool-execution framework used to run benchmark workflows and record structured traces.
 
 ## Repository Metadata
